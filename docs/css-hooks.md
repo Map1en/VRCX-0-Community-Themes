@@ -132,6 +132,10 @@ For broad theme color changes, set these variables on `:root`. If the theme
 uses `darkMode: true`, the app runs with the `.dark` class and the same
 variables can also be scoped under `.dark`.
 
+With `modeSwitch: true`, users keep VRCX-0's light/dark switch and the app
+adds or removes the `.dark` class. Put light values on `:root` and dark values
+on `.dark` instead of sharing one block.
+
 ```css
 :root,
 .dark {

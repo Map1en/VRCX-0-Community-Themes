@@ -79,6 +79,9 @@
     },
     "accentMode": {
       "type": "boolean"
+    },
+    "modeSwitch": {
+      "type": "boolean"
     }
   }
 }

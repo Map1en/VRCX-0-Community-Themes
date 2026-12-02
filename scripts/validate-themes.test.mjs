@@ -83,6 +83,22 @@ test('accepts a valid catalog and theme package', async () => {
   assert.match(result.output, /Theme validation passed/);
 });
 
+test('rejects a non-boolean modeSwitch', async () => {
+  const root = await createRoot();
+  await writeTheme(root, 'switch-theme', { modeSwitch: 'yes' });
+  await writeReadme(root, ['switch-theme']);
+  await writeFile(
+    path.join(root, 'themes', 'index.json'),
+    `${JSON.stringify({ schemaVersion: 1, themes: ['switch-theme'] }, null, 2)}
+`
+  );
+
+  const result = await runValidator(root);
+
+  assert.notEqual(result.code, 0);
+  assert.match(result.output, /modeSwitch must be a boolean/);
+});
+
 test('requires the root README to link each catalog theme id', async () => {
   const root = await createRoot();
   await writeTheme(root, 'linked-theme');

@@ -174,6 +174,9 @@ function validateManifest(root, manifest, manifestPath, directoryName, errors) {
   if (typeof manifest.accentMode !== 'boolean') {
     errors.push(`${file}: accentMode must be a boolean`);
   }
+  if (manifest.modeSwitch !== undefined && typeof manifest.modeSwitch !== 'boolean') {
+    errors.push(`${file}: modeSwitch must be a boolean`);
+  }
 
   return typeof manifest.id === 'string' ? manifest.id : null;
 }

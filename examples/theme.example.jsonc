@@ -36,5 +36,11 @@
 
   // Whether users can keep using VRCX-0's built-in accent color selector.
   // true keeps the selector available. false means the theme controls accents.
-  "accentMode": false
+  "accentMode": false,
+
+  // Optional. Whether users can keep switching VRCX-0's light/dark mode.
+  // true keeps the switch available; the app toggles the shadcn `.dark` class,
+  // so style light mode on `:root` and dark mode on `.dark`.
+  // Omit or set false to lock the theme to the darkMode base.
+  "modeSwitch": false
 }

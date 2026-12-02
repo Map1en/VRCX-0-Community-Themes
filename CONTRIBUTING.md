@@ -62,6 +62,7 @@ Also add your theme to the `Maintained Themes` section in the repository root `R
 * `remoteAssets`: `true` if the CSS references remote images or fonts.
 * `darkMode`: `true` if based on VRCX-0 dark mode, otherwise `false`.
 * `accentMode`: `true` if users can still use VRCX-0's built-in accent color selector, otherwise `false`.
+* `modeSwitch`: optional. `true` if users can still switch VRCX-0's light/dark mode. The app toggles the shadcn `.dark` class, so the theme must style light mode on `:root` and dark mode on `.dark`. Omit it or use `false` to lock the theme to its `darkMode` base. Older VRCX-0 versions ignore it and use `darkMode`.
 
 ## CSS Policy
 
@@ -115,6 +116,7 @@ Before opening a pull request, confirm that:
 * The root `README.md` includes the theme under `Maintained Themes`.
 * `remoteAssets` matches the CSS.
 * `darkMode` matches the CSS base mode.
+* `modeSwitch: true` themes style both `:root` (light) and `.dark` (dark).
 * The UI remains recoverable with the theme enabled.
 * `preview.webp` is included and no larger than 256 KiB.
 * The preview image only uses assets the author owns, has permission to use, or may redistribute.

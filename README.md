@@ -20,6 +20,7 @@ content.
 - [VS Code Dark](themes/vscode-dark-theme/) by FuLuTang
 
 - [Jirai Kei · Windose Dark](themes/jirai-kei-theme/) by FuLuTang
+- [Cobalt Prism](themes/cobalt-prism-theme/) by Mei
 
 ## Documentation
 

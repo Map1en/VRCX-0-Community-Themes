@@ -1,0 +1,42 @@
+name: Submit a theme
+description: Share a theme without opening a pull request. A maintainer will add it to the catalog for you.
+title: "[Theme] "
+labels: ["theme submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your theme! You can write in any language, and it's fine to leave things out. A maintainer will review the theme, ask if anything is unclear, and add it to the catalog for you.
+
+        Tip: you can try your CSS first by pasting it into "Custom CSS" on the Themes page in VRCX-0.
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: textarea
+    id: css
+    attributes:
+      label: Theme CSS
+      description: Paste the CSS here, or attach it as a .zip file if it is too long.
+      render: css
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: A screenshot of VRCX-0 with the theme enabled, if you have one.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: For example a short description, whether it is a light or dark theme, the VRCX-0 version you tested with, or where any images and fonts come from.
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Agreement
+      options:
+        - label: I made this theme or have permission to share it, and agree that it is distributed under GPL-3.0-only in this catalog.
+          required: true

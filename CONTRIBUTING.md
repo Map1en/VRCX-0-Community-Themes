@@ -4,6 +4,8 @@ Thank you for contributing a VRCX-0 community theme.
 
 This repository is officially maintained by the VRCX-0 project, but submitted themes are community-authored content. Please make sure your theme is reviewable, redistributable, and safe to use.
 
+If you are not comfortable with Git or pull requests, [submit your theme with the issue form](https://github.com/Map1en/VRCX-0-Community-Themes/issues/new?template=submit-theme.yml) instead. A maintainer will prepare the files and open the pull request for you.
+
 ## Tools
 
 To debug CSS, download the dedicated theme developer build from:
@@ -43,13 +45,7 @@ Start from `examples/theme.example.jsonc`, then remove comments and save it as s
 
 After adding the theme directory, add only the theme id string to `themes/index.json`.
 
-Also add your theme to the `Maintained Themes` section in the repository root `README.md`:
-
-```md
-## Maintained Themes
-
-- [Trans Theme Example](themes/trans-theme-example/) by Map1en
-```
+You don't need to edit the README files. Maintainers add new themes to the README gallery.
 
 ## Manifest Fields
 
@@ -102,7 +98,6 @@ VRCX-0 may change page structure and styling over time. App development takes pr
 * A new theme must include all required files.
 * The theme directory name must match `theme.json` `id`.
 * `themes/index.json` should only add or keep the theme id string.
-* The repository root `README.md` should include the theme under `Maintained Themes`.
 * The theme must be tested with the latest available VRCX-0 version before submission.
 * By submitting a theme, the contributor agrees that the submitted theme follows GPL-3.0-only for VRCX-0 community theme distribution.
 
@@ -113,7 +108,6 @@ Before opening a pull request, confirm that:
 * `theme.json` is valid strict JSON.
 * The theme directory name matches `id`.
 * `themes/index.json` contains only the theme id string.
-* The root `README.md` includes the theme under `Maintained Themes`.
 * `remoteAssets` matches the CSS.
 * `darkMode` matches the CSS base mode.
 * `modeSwitch: true` themes style both `:root` (light) and `.dark` (dark).

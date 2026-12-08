@@ -1,13 +1,13 @@
 {
   "id": "cobalt-prism-theme",
   "name": "Cobalt Prism",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "author": {
     "name": "Mei",
     "github": "Tsukimisato-Mei",
     "url": "https://github.com/Tsukimisato-Mei"
   },
-  "description": "Dual light and dark Material 3-inspired theme with layered cobalt gradients, pill geometry, gaseous hover mist, and restrained four-color prism focus accents.",
+  "description": "Optical Neo-Precisionism dual-mode (Dark & Light) theme for VRCX-0 with obsidian and ice-porcelain plates over a deep-sea cobalt shell, border-area specular rims, focus orbit light, frosted glass overlays, and GPU-safe rendering.",
   "tags": [
     "cobalt",
     "material",

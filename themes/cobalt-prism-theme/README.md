@@ -1,3 +1,5 @@
 # Cobalt Prism
 
-A dual-mode (Dark & Light) VRCX-0 theme combining Material Design 3 (MD3) capsule and corner geometry with layered cobalt depth gradients and soft gaseous hover mist. Switch smoothly between Midnight Cobalt (dark) and Porcelain Sky (light) via VRCX-0's built-in theme toggle, accented by a restrained four-color prism glow on active search and input focus.
+An Optical Neo-Precisionism dual-mode (Dark & Light) theme for VRCX-0, built around VRCX-0's signature cobalt-indigo palette with analogous sapphire and iris-violet accents. Switch live between **Obsidian Cobalt** (dark crystal plates over a deep-sea cobalt shell) and **Ice Porcelain** (crisp white islands with cool navy hairline rims) using VRCX-0's built-in theme toggle.
+
+Designed for smooth performance with frosted glass reserved strictly for floating overlays, perimeter focus lighting on active inputs, WCAG AA semantic and trust-rank contrast, full accessibility fallbacks, and zero remote assets or external fonts.

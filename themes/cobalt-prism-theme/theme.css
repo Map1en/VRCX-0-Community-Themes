@@ -1,5 +1,5 @@
 /*
-  Theme: Cobalt Prism (v2.0.0 — VRCX-0 Brand Design Language × Material 3 Expressive)
+  Theme: Cobalt Prism (v2.0.1 — VRCX-0 Brand Design Language × Material 3 Expressive)
   Author: Mei (https://github.com/Tsukimisato-Mei)
   Highlights:
     - Optical Neo-Precisionism: obsidian (dark) / ice-porcelain (light) crystal plates over a deep-sea
@@ -10,7 +10,7 @@
     - Obsidian / porcelain glass overlays (menus, Ctrl+K, dialogs, toasts) — backdrop blur only on overlays
     - Anchored to VRCX-0's Cobalt-Indigo icon palette (#4340A2 / #4848B0); zero teal
     - GPU-safe compositor architecture (zero backdrop-filter on high-cardinality grids/lists)
-  Target: VRCX-0 v2.36+
+  Target: VRCX-0 v2.38+
   Remote assets: No (zero external @import or remote URLs)
   License: GPL-3.0-only
 */
@@ -1129,6 +1129,11 @@ pre {
   top: calc(var(--cp-titlebar-height) + var(--vrcx-0-overlay-gutter, 0rem));
 }
 
+/* Align top toast viewport with Cobalt Prism's 40px desktop titlebar (matches VRCX-0 v2.38.0 --toast-inset) */
+#root:has(> .vrcx-0-app-root > .vrcx-0-titlebar:not([data-window-sidebar-mode="true"])) ~ [data-base-ui-portal] [data-slot="toast-viewport"][data-position*="top"] {
+  top: calc(var(--toast-inset) + var(--cp-titlebar-height));
+}
+
 /* VRCX-0 wordmark & Help menu triggers (Material B face via Section 4.0) */
 .vrcx-0-titlebar [data-slot="menubar-trigger"] {
   border-radius: 13px;
@@ -1607,31 +1612,51 @@ pre {
   background: var(--cp-side-island-bg);
 }
 
-/* 3.4 Navigation Rail (58px iconic rail + top cobalt-crystal FAB + crystal active capsule) */
+/* 3.4 Navigation Rail (58px iconic rail + top cobalt-crystal FAB + crystal active capsule)
+       Zero-jitter optical axis: container padding, button heights (40px FAB / 32px nav items),
+       icon x-offset (21px from rail edge), and width: 100% stay constant across collapsed,
+       hover-peek, and expanded states so icons have 0px Δx/Δy during 200ms transitions. */
 [data-slot="sidebar-wrapper"] {
   --sidebar-width-icon: 3.625rem !important;
 }
 
+[data-slot="sidebar-container"] {
+  border: 0;
+}
+
+/* Upgrade animated sidebar width transition from robotic linear to physical deceleration
+   (keeps exact 200ms duration synced with VRCX-0's submenu timer; preserves instant mode) */
+[data-slot="sidebar-wrapper"][data-sidebar-transition="animated"] :is(
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"]
+) {
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-slot="sidebar"] [data-slot="sidebar-inner"] {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  overflow: hidden;
+}
+
 .vrcx-0-sidebar-surface [data-slot="sidebar-header"] {
-  padding-inline: 8px;
+  padding-inline: 9px;
   padding-block: 6px 8px;
 }
 
-[data-slot="sidebar"][data-state="collapsed"] :is(
-  [data-slot="sidebar-header"],
+.vrcx-0-sidebar-surface :is(
   [data-slot="sidebar-group"],
   [data-slot="sidebar-footer"]
 ) {
-  padding-inline: 0;
-}
-
-[data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-menu-item"] {
-  display: flex;
-  justify-content: center;
+  padding-inline: 7px;
 }
 
 /* Rail top FAB (New Dashboard): VRCX-0 cobalt crystal with ice -> sapphire coated rim */
 .vrcx-0-sidebar-surface [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"] {
+  height: 40px;
+  padding-inline: 11px 14px;
+  justify-content: flex-start;
   border: 1px solid transparent;
   border-radius: 14px;
   color: #ffffff;
@@ -1662,11 +1687,6 @@ pre {
   opacity: 1;
 }
 
-[data-slot="sidebar"][data-state="expanded"] [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"] {
-  height: 38px;
-  padding-inline: 14px;
-}
-
 .vrcx-0-sidebar-surface [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"]:hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
@@ -1677,34 +1697,50 @@ pre {
   transform: scale(0.94);
 }
 
-/* Override Tailwind @layer utilities `!important` size-8! using earlier @layer base */
+/* Override Tailwind @layer utilities `!important` size-8! / p-2! using earlier @layer base.
+   Keeping width: 100% + constant height & inline-start padding locks every icon to the exact
+   same (x, y) pixel across collapsed, peek, and expanded while pills scale with the drawer. */
 @layer base {
-  [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"] {
-    width: 40px !important;
+  [data-slot="sidebar"][data-collapsible="icon"] [data-slot="sidebar-header"] [data-slot="sidebar-menu-button"] {
+    width: 100% !important;
     height: 40px !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    justify-content: center !important;
+    padding-block: 0 !important;
+    padding-inline: 11px 14px !important;
+    justify-content: flex-start !important;
   }
 
-  [data-slot="sidebar"][data-state="collapsed"] :is(
+  [data-slot="sidebar"][data-collapsible="icon"] :is(
     [data-slot="sidebar-menu-button"],
     button[data-slot="dropdown-menu-trigger"]
   ):not([data-slot="sidebar-header"] *) {
-    width: 44px !important;
-    height: 30px !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    justify-content: center !important;
+    width: 100% !important;
+    height: 32px !important;
+    padding-block: 0 !important;
+    padding-inline: 13px 12px !important;
+    justify-content: flex-start !important;
   }
 }
 
-/* Hide text-only label spans in collapsed rail without touching icon-wrapper spans */
-[data-slot="sidebar"][data-state="collapsed"] :is(
+/* Smooth opacity reveal/hide for labels (no display:none layout snap; no mid-slide wrapping) */
+.vrcx-0-sidebar-surface :is(
   [data-slot="sidebar-menu-button"],
   button[data-slot="dropdown-menu-trigger"]
 ) > span:not(:has(svg)) {
-  display: none;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 1;
+  transition: opacity 130ms var(--cp-ease-settle) 20ms;
+}
+
+[data-slot="sidebar"][data-collapsible="icon"] :is(
+  [data-slot="sidebar-menu-button"],
+  button[data-slot="dropdown-menu-trigger"]
+) > :is(span:not(:has(svg)), svg.lucide-chevron-right) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 75ms ease-out;
 }
 
 /* Rail group labels & menu item geometry (hover = C collapsed / B expanded; active = crystal capsule) */
@@ -1722,17 +1758,16 @@ pre {
   button[data-slot="dropdown-menu-trigger"]
 ):not([data-slot="sidebar-header"] *) {
   border: 1px solid transparent;
-  border-radius: 15px;
+  border-radius: 16px;
 }
 
-/* Collapsed inactive rail items drop the 1px border so the ::before preview capsule matches
-   the exact 44x30px / 15px-radius footprint of the active crystal capsule (icon center unchanged) */
-[data-slot="sidebar"][data-state="collapsed"] :is(
+.vrcx-0-sidebar-surface :is(
   [data-slot="sidebar-menu-button"],
-  [data-slot="sidebar-menu-sub-button"],
   button[data-slot="dropdown-menu-trigger"]
-):not([data-slot="sidebar-header"] *):not([data-active]:not([data-active="false"]), [data-state="active"], [aria-current="page"]) {
-  border: 0;
+):not([data-slot="sidebar-header"] *) {
+  height: 32px;
+  padding-inline: 13px 12px;
+  justify-content: flex-start;
 }
 
 .vrcx-0-sidebar-surface :is(
@@ -1754,7 +1789,15 @@ pre {
     [data-slot="sidebar-menu-sub-button"],
     button[data-slot="dropdown-menu-trigger"]
   ):not([data-slot="sidebar-header"] *):active:not(:disabled) {
-    border-radius: 15px;
+    border-radius: 16px;
+  }
+
+  .vrcx-0-sidebar-surface :is(
+    [data-slot="sidebar-menu-button"],
+    button[data-slot="dropdown-menu-trigger"]
+  ) > :is(span:not(:has(svg)), svg.lucide-chevron-right) {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
   }
 }
 
@@ -1846,6 +1889,8 @@ pre {
   button[data-slot="popover-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
   button[data-slot="tooltip-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
   button[data-slot="hover-card-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
+  button[data-slot="sheet-close"]:is([data-variant="secondary"], [data-variant="outline"]),
+  button[data-slot="dialog-close"]:is([data-variant="secondary"], [data-variant="outline"]),
   button[data-vrcx-0-control="toolbar"],
   [data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]),
   [data-slot="select-trigger"]
@@ -1889,6 +1934,8 @@ pre {
   button[data-slot="popover-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
   button[data-slot="tooltip-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
   button[data-slot="hover-card-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
+  button[data-slot="sheet-close"]:is([data-variant="secondary"], [data-variant="outline"]),
+  button[data-slot="dialog-close"]:is([data-variant="secondary"], [data-variant="outline"]),
   button[data-vrcx-0-control="toolbar"],
   [data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]),
   [data-slot="select-trigger"]
@@ -1905,6 +1952,8 @@ pre {
     button[data-slot="popover-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
     button[data-slot="tooltip-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
     button[data-slot="hover-card-trigger"]:is([data-variant="secondary"], [data-variant="outline"]),
+    button[data-slot="sheet-close"]:is([data-variant="secondary"], [data-variant="outline"]),
+    button[data-slot="dialog-close"]:is([data-variant="secondary"], [data-variant="outline"]),
     button[data-vrcx-0-control="toolbar"],
     [data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]),
     [data-slot="select-trigger"]
@@ -2149,7 +2198,7 @@ pre {
 
 /* Collapsed rail: borderless 44x30 (15px radius) translucent preview capsule ("ghost -> crystal") */
 :where(
-  [data-slot="sidebar"][data-state="collapsed"] :is(
+  [data-slot="sidebar"][data-collapsible="icon"] :is(
     [data-slot="sidebar-menu-button"],
     [data-slot="sidebar-menu-sub-button"],
     button[data-slot="dropdown-menu-trigger"]
@@ -2167,9 +2216,9 @@ pre {
   transition: opacity 200ms var(--cp-ease-settle);
 }
 
-/* Expanded rail: GPU-composited Material B face (sharp left filament + diffused cobalt glass) */
+/* Expanded & hover-peek rail: GPU-composited Material B face (sharp left filament + diffused cobalt glass) */
 :where(
-  [data-slot="sidebar"][data-state="expanded"] :is(
+  [data-slot="sidebar"]:is([data-state="expanded"], [data-peek="true"]) :is(
     [data-slot="sidebar-menu-button"],
     [data-slot="sidebar-menu-sub-button"],
     button[data-slot="dropdown-menu-trigger"]
@@ -2216,7 +2265,7 @@ pre {
 
 @media (prefers-reduced-motion: no-preference) {
   :where(
-    [data-slot="sidebar"][data-state="expanded"] :is(
+    [data-slot="sidebar"]:is([data-state="expanded"], [data-peek="true"]) :is(
       [data-slot="sidebar-menu-button"],
       [data-slot="sidebar-menu-sub-button"],
       button[data-slot="dropdown-menu-trigger"]
@@ -2241,7 +2290,7 @@ pre {
   }
 
   :where(
-    [data-slot="sidebar"][data-state="expanded"] :is(
+    [data-slot="sidebar"]:is([data-state="expanded"], [data-peek="true"]) :is(
       [data-slot="sidebar-menu-button"],
       [data-slot="sidebar-menu-sub-button"],
       button[data-slot="dropdown-menu-trigger"]
@@ -2290,7 +2339,9 @@ pre {
     button[data-slot="dropdown-menu-trigger"],
     button[data-slot="popover-trigger"],
     button[data-slot="tooltip-trigger"],
-    button[data-slot="hover-card-trigger"]
+    button[data-slot="hover-card-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   )[data-variant="ghost"][data-size^="icon"]:not(.vrcx-0-titlebar *, .vrcx-0-sidebar-surface *, [data-slot="toggle-group"] *, [data-vrcx-0-control="toolbar"], :has(img))
 ):not(:disabled) {
   background-color: transparent;
@@ -2316,7 +2367,9 @@ pre {
     button[data-slot="dropdown-menu-trigger"],
     button[data-slot="popover-trigger"],
     button[data-slot="tooltip-trigger"],
-    button[data-slot="hover-card-trigger"]
+    button[data-slot="hover-card-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   )[data-variant="ghost"][data-size^="icon"]:not(.vrcx-0-titlebar *, .vrcx-0-sidebar-surface *, [data-slot="toggle-group"] *, [data-vrcx-0-control="toolbar"], :has(img))
 ):not(
   [data-active]:not([data-active="false"]),
@@ -2337,6 +2390,8 @@ pre {
   button[data-slot="dropdown-menu-trigger"],
   button[data-slot="popover-trigger"],
   button[data-slot="tooltip-trigger"],
+  button[data-slot="sheet-close"],
+  button[data-slot="dialog-close"],
   [data-slot="select-trigger"],
   [data-slot="toggle"],
   [data-slot="sidebar-menu-button"]
@@ -2731,6 +2786,16 @@ pre {
   }
 }
 
+/* Align with VRCX-0 v2.38.0 WindowAwayMarker: pause infinite focus orbit & breathe when unfocused/minimized */
+html[data-window-away] :is(
+  [data-slot="input-group"]:focus-within,
+  [data-slot="input"]:is(:focus, :focus-visible),
+  [data-slot="textarea"]:is(:focus, :focus-visible),
+  .vrcx-0-titlebar [data-vrcx-0-control="toolbar"]:focus-visible
+) {
+  animation-play-state: paused !important;
+}
+
 /* VRCX-0 "Reduce Effects": keep the crisp orbit line, drop the blur pass */
 .reduce-effects [data-slot="input-group"]:not(:has(textarea)):has(input:not([type="number"])):focus-within::after,
 .reduce-effects .vrcx-0-side-panel [data-slot="input-group"]:not(:has(textarea)):has(input:not([type="number"])):focus-within::after {
@@ -2780,7 +2845,9 @@ pre {
     button[data-slot="dropdown-menu-trigger"],
     button[data-slot="popover-trigger"],
     button[data-slot="tooltip-trigger"],
-    button[data-slot="hover-card-trigger"]
+    button[data-slot="hover-card-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   ):is(
     [data-variant="default"],
     [data-variant="secondary"],
@@ -2798,7 +2865,9 @@ pre {
     button[data-slot="dropdown-menu-trigger"],
     button[data-slot="popover-trigger"],
     button[data-slot="tooltip-trigger"],
-    button[data-slot="hover-card-trigger"]
+    button[data-slot="hover-card-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   ):is([data-size="sm"], [data-size="icon-sm"]):is(
     [data-variant="default"],
     [data-variant="secondary"],
@@ -2817,7 +2886,9 @@ pre {
     button[data-slot="dropdown-menu-trigger"],
     button[data-slot="popover-trigger"],
     button[data-slot="tooltip-trigger"],
-    button[data-slot="hover-card-trigger"]
+    button[data-slot="hover-card-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   ):is([data-size="xs"], [data-size="icon-xs"]):is(
     [data-variant="default"],
     [data-variant="secondary"],
@@ -2835,7 +2906,9 @@ pre {
     [data-slot="button"]:not([role="separator"]),
     button[data-slot="dropdown-menu-trigger"],
     button[data-slot="popover-trigger"],
-    button[data-slot="tooltip-trigger"]
+    button[data-slot="tooltip-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   )[data-size="icon"]:is(
     [data-variant="default"],
     [data-variant="secondary"],
@@ -2852,7 +2925,9 @@ pre {
   :is(
     [data-slot="button"]:not([role="separator"]),
     button[data-slot="dropdown-menu-trigger"],
-    button[data-slot="popover-trigger"]
+    button[data-slot="popover-trigger"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"]
   ):is([data-size="lg"], [data-size="icon-lg"]):not([data-slot="toggle-group"] *):not(.vrcx-0-titlebar *):not(.vrcx-0-sidebar-surface *)
 ) {
   border-radius: 18px;
@@ -2871,7 +2946,9 @@ pre {
   button[data-slot="dropdown-menu-trigger"],
   button[data-slot="popover-trigger"],
   button[data-slot="tooltip-trigger"],
-  button[data-slot="hover-card-trigger"]
+  button[data-slot="hover-card-trigger"],
+  button[data-slot="sheet-close"],
+  button[data-slot="dialog-close"]
 ):is(
   [data-variant="default"],
   [data-variant="secondary"],
@@ -2890,63 +2967,84 @@ pre {
   button[data-slot="dropdown-menu-trigger"],
   button[data-slot="popover-trigger"],
   button[data-slot="tooltip-trigger"],
-  button[data-slot="hover-card-trigger"]
+  button[data-slot="hover-card-trigger"],
+  button[data-slot="sheet-close"],
+  button[data-slot="dialog-close"]
 ):is([data-size="xs"], [data-size="icon-xs"]):active:not(:disabled):not([data-slot="toggle-group"] *):not(.vrcx-0-titlebar *):not(.vrcx-0-sidebar-surface *) {
   border-radius: 7px;
 }
 
-/* Connected toggle groups: 2px cut-gap, 16/14px outer pill ends, 6px inner corners, selected segment morphs full */
+/* Connected toggle groups: 2px cut-gap, 16/14px outer pill ends, 6px inner corners, selected segment morphs full.
+   Wrapping chip-cloud toggle groups (.flex-wrap, e.g. WorldNewInstanceDialog categories) keep 6px chip spacing. */
 [data-slot="toggle-group"][data-variant="outline"] {
   background: transparent;
   border: 0;
   border-radius: 0;
-  gap: 2px;
   padding: 0;
   overflow: visible;
+}
+
+[data-slot="toggle-group"][data-variant="outline"]:not(.flex-wrap) {
+  gap: 2px;
+}
+
+[data-slot="toggle-group"][data-variant="outline"].flex-wrap {
+  gap: 6px;
 }
 
 [data-slot="toggle-group"][data-variant="outline"] > [data-slot="separator"] {
   display: none;
 }
 
-[data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]) {
+[data-slot="toggle-group"][data-variant="outline"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]) {
   border-radius: var(--m3e-shape-xs);
+}
+
+[data-slot="toggle-group"][data-variant="outline"].flex-wrap > :is(button, [data-slot="toggle"]):not(.rounded-full\!) {
+  border-radius: 16px;
+}
+
+[data-slot="toggle-group"][data-variant="outline"][data-size="sm"].flex-wrap > :is(button, [data-slot="toggle"]):not(.rounded-full\!) {
+  border-radius: 14px;
 }
 
 [data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"])::before {
   display: none;
 }
 
-[data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]):first-child {
+[data-slot="toggle-group"][data-variant="outline"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]):first-child {
   border-start-start-radius: 16px;
   border-end-start-radius: 16px;
 }
 
-[data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]):last-child {
+[data-slot="toggle-group"][data-variant="outline"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]):last-child {
   border-start-end-radius: 16px;
   border-end-end-radius: 16px;
 }
 
-[data-slot="toggle-group"][data-variant="outline"][data-size="sm"] > :is(button, [data-slot="toggle"]):first-child {
+[data-slot="toggle-group"][data-variant="outline"][data-size="sm"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]):first-child {
   border-start-start-radius: 14px;
   border-end-start-radius: 14px;
 }
 
-[data-slot="toggle-group"][data-variant="outline"][data-size="sm"] > :is(button, [data-slot="toggle"]):last-child {
+[data-slot="toggle-group"][data-variant="outline"][data-size="sm"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]):last-child {
   border-start-end-radius: 14px;
   border-end-end-radius: 14px;
 }
 
 [data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]):is([data-pressed], [data-state="on"], [aria-pressed="true"]):not([data-variant="destructive"]) {
-  border-radius: 16px;
   font-weight: 600;
 }
 
-[data-slot="toggle-group"][data-variant="outline"][data-size="sm"] > :is(button, [data-slot="toggle"]):is([data-pressed], [data-state="on"], [aria-pressed="true"]):not([data-variant="destructive"]) {
+[data-slot="toggle-group"][data-variant="outline"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]):is([data-pressed], [data-state="on"], [aria-pressed="true"]):not([data-variant="destructive"]) {
+  border-radius: 16px;
+}
+
+[data-slot="toggle-group"][data-variant="outline"][data-size="sm"]:not(.flex-wrap) > :is(button, [data-slot="toggle"]):is([data-pressed], [data-state="on"], [aria-pressed="true"]):not([data-variant="destructive"]) {
   border-radius: 14px;
 }
 
-[data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]):active:not(:disabled) {
+[data-slot="toggle-group"][data-variant="outline"] > :is(button, [data-slot="toggle"]):not(.rounded-full\!):active:not(:disabled) {
   border-radius: 9px;
 }
 
@@ -2997,14 +3095,15 @@ pre {
        Slider, Progress & Badges
    -------------------------------------------------------------------------- */
 
-/* Horizontal Tabs: recessed optical well track + full-height spring-gliding crystal indicator
-   (Overrides VRCX-0 underline variant `h-0.5` / `translate-y-px` / `z-10` / `h-11` / `border-b`) */
+/* Horizontal Tabs: recessed optical well track + full-height spring-gliding crystal indicator.
+   19px outer radius (15px inner tab + 4px padding) stays a true pill on single-row 38px bars AND
+   frames multi-row responsive grids (e.g. WorldNewInstanceDialog access grid) concentrically. */
 [data-slot="tabs-list"]:not([data-orientation="vertical"]) {
   height: auto;
   min-height: 38px;
   background-color: var(--cp-well-fill);
   border: 1px solid var(--cp-hairline);
-  border-radius: var(--m3e-shape-full);
+  border-radius: 19px;
   padding: 4px;
   gap: 3px;
 }
@@ -4162,19 +4261,20 @@ a:not(:where(
   border-radius: 14px;
 }
 
-/* Shared Object Rows & Dense Grid Items — crystal plates with static hover (high cardinality:
-   zero animation), selected = the lit-crystal active state. GPU-safe containment. */
-:is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) .object-row {
+/* Shared Object Rows, TileShell (.rounded-object) & Dense Grid Items — crystal plates with static
+   hover (high cardinality: zero animation), selected = the lit-crystal active state. GPU-safe containment. */
+:is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) :is(.object-row, .rounded-object) {
   contain: layout style;
 }
 
-:is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) .object-row:not(.object-row--interactive, .border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"]) {
+:is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) .object-row:not(.object-row--interactive, .rounded-object, .border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"]) {
   border-color: var(--cp-hairline);
 }
 
 :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) :is(
   .object-row--interactive,
-  div.group\/tile:not(.object-row),
+  .rounded-object,
+  div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
   div.group\/card > button[data-slot="button"]
 ):not(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"], [aria-pressed="true"]) {
   border-color: transparent;
@@ -4184,7 +4284,8 @@ a:not(:where(
 
 :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) :is(
   .object-row--interactive,
-  div.group\/tile:not(.object-row),
+  .rounded-object,
+  div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
   div.group\/card > button[data-slot="button"]
 ):not(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"], [aria-pressed="true"]):hover:not(:disabled) {
   background: var(--cp-plate-grad-hover) padding-box, linear-gradient(var(--cp-plate-base), var(--cp-plate-base)) padding-box, var(--cp-rim-grad-strong) border-box;
@@ -4192,12 +4293,14 @@ a:not(:where(
 
 :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) :is(
   .object-row,
-  div.group\/tile:not(.object-row),
+  .rounded-object,
+  div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
   div.group\/card > button[data-slot="button"]
 ):is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"], [aria-pressed="true"]),
 :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) :is(
   .object-row,
-  div.group\/tile:not(.object-row),
+  .rounded-object,
+  div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
   div.group\/card > button[data-slot="button"]
 ):is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"], [aria-pressed="true"]):hover {
   --tw-ring-shadow: 0 0 #0000;
@@ -4209,13 +4312,23 @@ a:not(:where(
   box-shadow: var(--cp-active-shadow), var(--cp-shadow-card);
 }
 
-.vrcx-0-page-scaffold :is(div.group\/tile:not(.object-row), div.group\/card > button[data-slot="button"]) {
+.vrcx-0-page-scaffold :is(
+  .rounded-object:not(li),
+  div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
+  div.group\/card > button[data-slot="button"]
+) {
   contain: layout style;
   border-radius: var(--m3e-shape-lg);
 }
 
+.vrcx-0-page-scaffold li.rounded-object,
+[data-slot="dialog-content"] .rounded-object {
+  border-radius: var(--m3e-shape-md);
+}
+
 .object-row--focusable:focus-visible,
 .object-row__pressable:focus-visible,
+.vrcx-0-page-scaffold .rounded-object:focus-visible,
 .vrcx-0-page-scaffold div.group\/card > button[data-slot="button"]:focus-visible {
   outline: 2px solid var(--md-sys-primary);
   outline-offset: -2px;
@@ -4529,6 +4642,10 @@ button[data-slot="trace-collapsible-trigger"] {
   display: none;
 }
 
+html[data-window-away] [data-slot="trace-collapsible"]:has([data-slot="trace-line"][data-status="running"])::after {
+  animation-play-state: paused !important;
+}
+
 /* AI Markdown Typography: inline code, fenced code blocks, mention pills, tables & blockquotes */
 [data-slot="bubble-content"] :not(pre) > code {
   background-color: var(--cp-well-fill);
@@ -4811,7 +4928,8 @@ button[data-slot="trace-collapsible-trigger"] {
   .friend-view__scroll [data-slot="context-menu-trigger"],
   .vrcx-0-main-content .friend-view [data-slot="card"][data-size="sm"],
   .vrcx-0-page-scaffold .object-row--interactive,
-  .vrcx-0-page-scaffold div.group\/tile:not(.object-row),
+  .vrcx-0-page-scaffold .rounded-object,
+  .vrcx-0-page-scaffold div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
   .vrcx-0-page-scaffold div.group\/card > button[data-slot="button"],
   .vrcx-0-page-scaffold div.group\/tool::before,
   .vrcx-0-main-content .vrcx-0-page-scaffold [data-slot="card"] button[data-slot="collapsible-trigger"]::before,
@@ -4832,8 +4950,10 @@ button[data-slot="trace-collapsible-trigger"] {
     .vrcx-0-main-content .friend-view [data-slot="card"][data-size="sm"]:hover,
     .vrcx-0-page-scaffold .object-row,
     .vrcx-0-page-scaffold .object-row--interactive:hover,
-    .vrcx-0-page-scaffold div.group\/tile:not(.object-row),
-    .vrcx-0-page-scaffold div.group\/tile:not(.object-row):hover,
+    :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) .rounded-object,
+    :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) .rounded-object:hover,
+    .vrcx-0-page-scaffold div.group\/tile:not(.object-row):not(:has(> .rounded-object)),
+    .vrcx-0-page-scaffold div.group\/tile:not(.object-row):not(:has(> .rounded-object)):hover,
     .vrcx-0-page-scaffold div.group\/card > button[data-slot="button"],
     .vrcx-0-page-scaffold div.group\/card > button[data-slot="button"]:hover,
     [data-slot="empty"],
@@ -4943,7 +5063,8 @@ button[data-slot="trace-collapsible-trigger"] {
 
   /* Selected object rows, grid tiles & active AI conversation rows */
   .vrcx-0-page-scaffold .object-row:is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"]),
-  .vrcx-0-page-scaffold div.group\/tile:not(.object-row):is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"]),
+  :is(.vrcx-0-page-scaffold, [data-slot="dialog-content"]) .rounded-object:is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"], [aria-pressed="true"]),
+  .vrcx-0-page-scaffold div.group\/tile:not(.object-row):not(:has(> .rounded-object)):is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"]),
   .vrcx-0-page-scaffold div.group\/card > button[data-slot="button"]:is(.border-object-selected-border, .bg-object-selected-surface, [data-selected="true"], [aria-selected="true"], [aria-pressed="true"]),
   :is(:root, .dark) [data-slot="dialog-content"]:has([data-slot="resizable-panel-group"]):has(textarea) [data-slot="scroll-area"] section div.group.rounded-lg:is([data-active="true"], [aria-current="true"], .bg-accent, .bg-secondary),
   :is(:root, .dark) [data-slot="dialog-content"]:has([data-slot="resizable-panel-group"]):has(textarea) [data-slot="scroll-area"] section div.group.rounded-lg:is([data-active="true"], [aria-current="true"], .bg-accent, .bg-secondary):hover {
@@ -4969,6 +5090,7 @@ button[data-slot="trace-collapsible-trigger"] {
     .vrcx-0-main-content .friend-view [data-slot="card"][data-size="sm"],
     .object-row--focusable,
     .object-row__pressable,
+    .vrcx-0-page-scaffold .rounded-object,
     .vrcx-0-page-scaffold div.group\/card > button[data-slot="button"]
   ):focus-visible {
     outline: 2px solid Highlight;
@@ -4994,7 +5116,8 @@ button[data-slot="trace-collapsible-trigger"] {
 :is(
   [data-slot="dialog-overlay"],
   [data-slot="alert-dialog-overlay"],
-  [data-slot="sheet-overlay"]
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-backdrop"]
 ) {
   background-color: var(--cp-overlay-backdrop);
   backdrop-filter: blur(10px);
@@ -5009,9 +5132,23 @@ button[data-slot="trace-collapsible-trigger"] {
 :is(
   [data-slot="dialog-overlay"],
   [data-slot="alert-dialog-overlay"],
-  [data-slot="sheet-overlay"]
-)[data-closed] {
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-backdrop"]
+):is([data-closed], [data-ending-style]) {
   opacity: 0;
+}
+
+/* Neutralize Tailwind v4 @layer utilities `bg-popover!` on frosted overlay surfaces
+   (LaunchProfileOption, LaunchAvatarSwitch, PlayerListGroupSelector, MyAvatars menus) */
+@layer base {
+  :is(
+    [data-slot="combobox-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"]
+  ).bg-popover\! {
+    background-color: transparent !important;
+  }
 }
 
 /* Shared overlay glass (dialogs, sheets, popovers, menus, selects, hover cards, comboboxes, toasts) */
@@ -5063,6 +5200,79 @@ button[data-slot="trace-collapsible-trigger"] {
 [data-slot="toast-viewport"] > [data-type] {
   color: var(--cp-ink-primary);
   contain: layout style;
+}
+
+/* Hover-peek sidebar drawer: floating optical glass sheet over the main island.
+   Backdrop surface lives on ::before (visibility: hidden + backdrop-filter: none when idle,
+   zero resting GPU cost). On retract, the frosted sheet stays intact for the first 110ms
+   while the drawer decelerates back toward the 58px rail, then melts cleanly over the final
+   90ms and releases backdrop-filter at 201ms once opacity reaches 0. */
+[data-slot="sidebar"] [data-slot="sidebar-inner"] {
+  transition:
+    border-radius 90ms ease-out 110ms,
+    box-shadow 90ms ease-out 110ms;
+}
+
+[data-slot="sidebar"] [data-slot="sidebar-inner"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  border-inline-start: 0;
+  background:
+    var(--cp-overlay-sheen) padding-box,
+    linear-gradient(var(--cp-overlay-fill-solid), var(--cp-overlay-fill-solid)) padding-box,
+    var(--cp-overlay-rim-grad) border-box;
+  background:
+    var(--cp-overlay-sheen) padding-box,
+    linear-gradient(var(--cp-overlay-fill), var(--cp-overlay-fill)) padding-box,
+    var(--cp-overlay-rim-grad) border-area;
+  backdrop-filter: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 90ms ease-out 110ms,
+    backdrop-filter 1ms step-end 200ms,
+    visibility 1ms step-end 200ms;
+}
+
+[data-slot="sidebar"][data-side="right"] [data-slot="sidebar-inner"]::before {
+  border-inline-start: 1px solid transparent;
+  border-inline-end: 0;
+}
+
+[data-slot="sidebar"][data-peek="true"] [data-slot="sidebar-container"] {
+  box-shadow: none;
+}
+
+[data-slot="sidebar"][data-peek="true"] [data-slot="sidebar-inner"] {
+  border-start-end-radius: var(--m3e-shape-xl);
+  border-end-end-radius: var(--m3e-shape-xl);
+  box-shadow: var(--cp-shadow-dialog);
+  contain: style;
+  transition:
+    border-radius 140ms var(--cp-ease-settle),
+    box-shadow 140ms var(--cp-ease-settle);
+}
+
+[data-slot="sidebar"][data-peek="true"] [data-slot="sidebar-inner"]::before {
+  backdrop-filter: blur(18px) saturate(1.2);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 120ms var(--cp-ease-settle),
+    backdrop-filter 0ms,
+    visibility 0ms;
+}
+
+[data-slot="sidebar"][data-side="right"][data-peek="true"] [data-slot="sidebar-inner"] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-start-start-radius: var(--m3e-shape-xl);
+  border-end-start-radius: var(--m3e-shape-xl);
 }
 
 /* Tooltips: small & dense — near-opaque solid obsidian/porcelain face with a hairline,
@@ -5279,6 +5489,7 @@ button[data-slot="trace-collapsible-trigger"] {
   [data-slot="dialog-overlay"],
   [data-slot="alert-dialog-overlay"],
   [data-slot="sheet-overlay"],
+  [data-slot="sheet-backdrop"],
   [data-slot="tooltip-content"]
 ) {
   backdrop-filter: none;
@@ -5300,6 +5511,15 @@ button[data-slot="trace-collapsible-trigger"] {
   [data-slot="combobox-content"],
   [data-slot="toast-viewport"] > [data-type]
 ) {
+  background:
+    var(--cp-overlay-sheen) padding-box,
+    linear-gradient(var(--cp-overlay-fill-solid), var(--cp-overlay-fill-solid)) padding-box,
+    var(--cp-overlay-rim-grad) border-box;
+  backdrop-filter: none;
+}
+
+:is(.reduce-effects, [data-platform="linux"]) [data-slot="sidebar"][data-peek="true"] [data-slot="sidebar-inner"]::before,
+:is(.reduce-effects, [data-platform="linux"]) [data-slot="sidebar"] [data-slot="sidebar-inner"]::before {
   background:
     var(--cp-overlay-sheen) padding-box,
     linear-gradient(var(--cp-overlay-fill-solid), var(--cp-overlay-fill-solid)) padding-box,
@@ -5537,7 +5757,8 @@ dialog[open]::backdrop,
   :is(
     [data-slot="dialog-overlay"],
     [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
+    [data-slot="sheet-overlay"],
+    [data-slot="sheet-backdrop"]
   ) {
     opacity: 0;
   }
@@ -5637,6 +5858,7 @@ dialog[open]::backdrop,
     [data-slot="dialog-overlay"],
     [data-slot="alert-dialog-overlay"],
     [data-slot="sheet-overlay"],
+    [data-slot="sheet-backdrop"],
     [data-slot="dialog-content"],
     [data-slot="alert-dialog-content"],
     [data-slot="popover-content"],
@@ -5654,6 +5876,11 @@ dialog[open]::backdrop,
     [popover]
   ) {
     transition-duration: 100ms;
+  }
+
+  [data-slot="sidebar"] [data-slot="sidebar-inner"],
+  [data-slot="sidebar"] [data-slot="sidebar-inner"]::before {
+    transition-duration: 0ms;
   }
 }
 
@@ -5700,6 +5927,8 @@ dialog[open]::backdrop,
     [data-slot="number-field-group"],
     [data-slot="select-trigger"],
     [data-slot="button"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"],
     [data-slot="toggle"],
     [data-slot="toggle-group"] > :is(button, [data-slot="toggle"]),
     [data-slot="card"],
@@ -5726,6 +5955,17 @@ dialog[open]::backdrop,
     backdrop-filter: none;
     border: 1px solid CanvasText;
     box-shadow: none;
+  }
+
+  [data-slot="sidebar"][data-peek="true"] [data-slot="sidebar-inner"] {
+    box-shadow: none;
+  }
+
+  [data-slot="sidebar"][data-peek="true"] [data-slot="sidebar-inner"]::before {
+    background-color: Canvas;
+    background-image: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
   }
 
   :is(
@@ -5786,6 +6026,8 @@ dialog[open]::backdrop,
     [data-slot="number-field-group"],
     [data-slot="select-trigger"],
     [data-slot="button"],
+    button[data-slot="sheet-close"],
+    button[data-slot="dialog-close"],
     [data-slot="toggle"],
     [data-slot="toggle-group"] > :is(button, [data-slot="toggle"]),
     [data-slot="switch"],

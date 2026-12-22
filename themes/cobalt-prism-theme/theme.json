@@ -1,7 +1,7 @@
 {
   "id": "cobalt-prism-theme",
   "name": "Cobalt Prism",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": {
     "name": "Mei",
     "github": "Tsukimisato-Mei",
@@ -13,7 +13,7 @@
     "material",
     "dual-mode"
   ],
-  "testedWith": "2.36.0",
+  "testedWith": "2.38.0",
   "remoteAssets": false,
   "darkMode": true,
   "accentMode": false,
